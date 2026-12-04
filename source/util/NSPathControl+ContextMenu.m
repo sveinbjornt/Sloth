@@ -113,14 +113,24 @@ static const char * kFilePathAssociatedObjectKey = "filePath";
 
 - (void)openPath:(id)sender {
     NSString *path = [sender representedObject];
-    [[NSWorkspace sharedWorkspace] openFile:path];
+    NSURL *url = [NSURL fileURLWithPath:path];
+    [[NSWorkspace sharedWorkspace] openURL:url];
 }
 
 - (void)openPathWithApplication:(id)sender {
     NSString *appPath = [sender toolTip];
-    if ([sender menu]) {
+    NSURL *appURL = [NSURL fileURLWithPath:appPath];
+    if ([sender menu] && appURL != nil) {
         NSString *filePath = objc_getAssociatedObject((id _Nonnull)[sender menu], kFilePathAssociatedObjectKey);
-        [[NSWorkspace sharedWorkspace] openFile:filePath withApplication:appPath];
+        if ([[NSFileManager defaultManager] fileExistsAtPath:filePath] == NO ||
+            [[NSFileManager defaultManager] fileExistsAtPath:appPath] == NO) {
+            NSBeep();
+            return;
+        }
+        [[NSWorkspace sharedWorkspace] openURLs:@[[NSURL fileURLWithPath:filePath]]
+                           withApplicationAtURL:appURL
+                                  configuration:[NSWorkspaceOpenConfiguration configuration]
+                              completionHandler:nil];
     }
 }
 

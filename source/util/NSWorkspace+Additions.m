@@ -29,6 +29,7 @@
 */
 
 #import "NSWorkspace+Additions.h"
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 @implementation NSWorkspace (Additions)
 
@@ -156,7 +157,7 @@
         NSOpenPanel *oPanel = [NSOpenPanel openPanel];
         [oPanel setAllowsMultipleSelection:NO];
         [oPanel setCanChooseDirectories:NO];
-        [oPanel setAllowedFileTypes:@[(NSString *)kUTTypeApplicationBundle]];
+        [oPanel setAllowedFileTypes:@[UTTypeApplicationBundle.identifier]];
         
         // Set Applications folder as default directory
         NSArray<NSURL*> *applicationFolderURLs = [[NSFileManager defaultManager] URLsForDirectory:NSApplicationDirectory inDomains:NSLocalDomainMask];

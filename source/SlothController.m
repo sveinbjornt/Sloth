@@ -660,8 +660,9 @@
     NSInteger selectedRow = [self targetRow];
     NSDictionary *item = [[outlineView itemAtRow:selectedRow] representedObject];
     NSString *path = item[@"name"];
+    NSURL *url = [NSURL fileURLWithPath:path];
     
-    if ([WORKSPACE canRevealFileAtPath:path] == NO || [WORKSPACE openFile:path] == NO) {
+    if ([WORKSPACE canRevealFileAtPath:path] == NO || [WORKSPACE openURL:url] == NO) {
         NSBeep();
     }
 }
