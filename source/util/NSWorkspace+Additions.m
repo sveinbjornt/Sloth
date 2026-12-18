@@ -150,14 +150,16 @@
 // Handler for when user selects item in Open With menu
 - (void)_openWith:(id)sender {
     NSString *appPath = [sender toolTip];
+    NSURL *appURL = [NSURL fileURLWithPath:appPath];
     NSString *filePath = [[sender menu] title];
+    NSURL *fileURL = [NSURL fileURLWithPath:filePath];
     
     if ([[sender title] isEqualToString:@"Select..."]) {
         // Create open panel
         NSOpenPanel *oPanel = [NSOpenPanel openPanel];
         [oPanel setAllowsMultipleSelection:NO];
         [oPanel setCanChooseDirectories:NO];
-        [oPanel setAllowedFileTypes:@[UTTypeApplicationBundle.identifier]];
+        [oPanel setAllowedContentTypes:@[UTTypeApplicationBundle]];
         
         // Set Applications folder as default directory
         NSArray<NSURL*> *applicationFolderURLs = [[NSFileManager defaultManager] URLsForDirectory:NSApplicationDirectory inDomains:NSLocalDomainMask];
@@ -167,15 +169,27 @@
         
         // Enter modal mode
         if ([oPanel runModal] == NSModalResponseOK) {
-            appPath = [[oPanel URLs][0] path];
+            appURL = [oPanel URLs][0];
         } else {
             return;
         }
     }
     
-    [self openFile:filePath withApplication:appPath];
+    if (appURL == nil) {
+        appURL = [NSURL fileURLWithPath:appPath];
+    }
+    
+    if (appURL == nil || fileURL == nil) {
+        NSBeep();
+        return;
+    }
+    
+    
+    [[NSWorkspace sharedWorkspace] openURLs:@[appURL]
+                       withApplicationAtURL:appURL
+                              configuration:[NSWorkspaceOpenConfiguration configuration]
+                          completionHandler:nil];
 }
-
 
 #pragma mark - Info about file
 
@@ -213,8 +227,9 @@
     if (!attrs || err) {
         return NO;
     }
-    NSArray<NSFileAttributeType> *badTypes = @[NSFileTypeSocket, NSFileTypeCharacterSpecial,
-                          NSFileTypeBlockSpecial, NSFileTypeUnknown];
+    NSArray<NSFileAttributeType> *badTypes = \
+    @[NSFileTypeSocket, NSFileTypeCharacterSpecial,
+      NSFileTypeBlockSpecial, NSFileTypeUnknown];
     NSFileAttributeType type = [attrs objectForKey:NSFileType];
     return ![badTypes containsObject:type];
 }
@@ -293,6 +308,7 @@ end tell", escapedPath, type];
         }
         return YES;
     }
+    NSLog(@"AppleScript initialization failed.");
     return NO;
 }
 

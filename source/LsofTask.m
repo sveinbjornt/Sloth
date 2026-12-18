@@ -370,9 +370,10 @@
             if (bundlePath) {
                 p[@"path"] = bundlePath;
             }
-            p[@"image"] = [WORKSPACE iconForFile:p[@"path"]];
-            p[@"app"] = @([ProcessUtils isAppProcess:p[@"path"]]);
-            p[@"identifier"] = [ProcessUtils identifierForBundleAtPath:p[@"path"]];
+            NSString *path = p[@"path"];
+            p[@"image"] = [WORKSPACE iconForFile:path];
+            p[@"app"] = @([ProcessUtils isAppProcess:path]);
+            p[@"identifier"] = [ProcessUtils identifierForBundleAtPath:path];
         } else {
             p[@"image"] = [IconUtils imageNamed:@"GenericExecutable"];
             p[@"bundle"] = @NO;

@@ -55,7 +55,8 @@
     if (fileType == nil || error != nil) {
         return NO;
     }
-    return [[NSWorkspace sharedWorkspace] type:fileType conformsToType:@"com.apple.application"];
+    return [[NSWorkspace sharedWorkspace] type:fileType
+                                conformsToType:@"com.apple.application"];
 }
 
 + (NSString * __nullable)identifierForBundleAtPath:(NSString * __nullable)path {

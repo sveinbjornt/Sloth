@@ -145,7 +145,7 @@
     // Resolve DNS and show details for IP sockets
     self.pathLabelTextField.stringValue = isIPSocket ? @"IP Socket Info" : @"Path";
     if (isIPSocket) {
-        [self.pathTextField setStringValue:item[@"name"]];
+        [self.pathTextField setStringValue:(NSString *)item[@"name"]];
         // Resolve DNS asynchronously since it is slow
         dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
             @autoreleasepool {

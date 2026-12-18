@@ -160,11 +160,14 @@ static NSDictionary<NSString*, NSImage*> *iconStore;
 }
 
 + (NSImage * __nullable)imageNamed:(NSString * __nullable)name {
+    if (name == nil) {
+        return nil;
+    }
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         iconStore = [self _loadIcons];
     });
-    NSImage *img = [iconStore objectForKey:name];
+    NSImage *img = [iconStore objectForKey:(NSString *)name];
     if (img == nil) {
         DLog(@"Icon '%@' not found", name);
     }
